@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>Ludo Adda: Ludo &amp; Saap Ludo with friends</title>
+  <meta name="description" content="3D Ludo and Snakes &amp; Ladders you can play with friends. Send a link, they join, you roll." />
+  <meta name="theme-color" content="#2b1d14" />
+  <meta property="og:title" content="Ludo Adda: come play with me" />
+  <meta property="og:description" content="3D Ludo and Saap Ludo (Snakes &amp; Ladders). Tap the link to join my table." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='6' y='6' width='52' height='52' rx='12' fill='%23fbf6ea' stroke='%232b1d14' stroke-width='5'/><circle cx='22' cy='22' r='6' fill='%23c0262d'/><circle cx='42' cy='42' r='6' fill='%232b1d14'/><circle cx='42' cy='22' r='6' fill='%232b1d14'/><circle cx='22' cy='42' r='6' fill='%232b1d14'/></svg>" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+  </script>
+  <script src="vendor/peerjs.min.js" defer></script>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <!-- loading -->
+  <div id="loader" class="loader"><div class="loader-dice"><i></i><i></i><i></i><i></i><i></i></div><p>Setting up the board…</p></div>
+
+  <!-- HOME -->
+  <section id="home" class="screen">
+    <div class="panel home-panel">
+      <div class="brand">
+        <div class="brand-dice"><i></i><i></i><i></i><i></i></div>
+        <div>
+          <h1>Ludo Adda</h1>
+          <p class="tag">Send a link. Grab your friends. Roll.</p>
+        </div>
+      </div>
+
+      <label class="field">
+        <span>What should we call you?</span>
+        <input id="nameInput" maxlength="14" placeholder="Your name" autocomplete="off" />
+      </label>
+
+      <div class="pick-label">Pick a game</div>
+      <div class="games">
+        <button class="game-card" data-game="ludo">
+          <span class="art art-ludo"><b></b><b></b><b></b><b></b></span>
+          <strong>Ludo</strong>
+          <small>4 pawns, a lot of drama</small>
+        </button>
+        <button class="game-card" data-game="snakes">
+          <span class="art art-snake"><svg viewBox="0 0 60 60"><path d="M12 48 C 20 30, 40 40, 46 14" stroke="#3f8f3a" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="46" cy="14" r="6" fill="#3f8f3a"/><circle cx="44" cy="12" r="1.6" fill="#fff"/></svg></span>
+          <strong>Saap Ludo</strong>
+          <small>Snakes &amp; Ladders</small>
+        </button>
+      </div>
+
+      <div class="actions">
+        <button id="btnInvite" class="btn btn-primary">Invite friends</button>
+        <button id="btnBots" class="btn btn-ghost">Play vs computer</button>
+      </div>
+      <p class="foot">Made with chai by <a href="https://www.instagram.com/ranojoyghosh_/" target="_blank" rel="noopener">Ranojoy</a></p>
+    </div>
+  </section>
+
+  <!-- JOIN (opened from a shared link) -->
+  <section id="join" class="screen hidden">
+    <div class="panel join-panel">
+      <div class="brand small">
+        <div class="brand-dice"><i></i><i></i><i></i><i></i></div>
+        <h1>Ludo Adda</h1>
+      </div>
+      <h2>You've been invited!</h2>
+      <p class="muted">Room <b id="joinCode">-----</b>. Put your name in and hop on.</p>
+      <label class="field">
+        <span>Your name</span>
+        <input id="joinName" maxlength="14" placeholder="Your name" autocomplete="off" />
+      </label>
+      <button id="btnJoin" class="btn btn-primary wide">Join the table</button>
+      <p id="joinErr" class="err hidden"></p>
+      <button id="btnJoinHome" class="link">Make my own room instead</button>
+    </div>
+  </section>
+
+  <!-- LOBBY -->
+  <section id="lobby" class="screen hidden">
+    <div class="panel lobby-panel">
+      <div class="lobby-head">
+        <button id="btnLobbyBack" class="icon-btn" title="Back">&larr;</button>
+        <h2 id="lobbyTitle">Your table</h2>
+        <span id="lobbyCode" class="chip">-----</span>
+      </div>
+
+      <div id="hostGamePick" class="seg">
+        <button data-game="ludo">Ludo</button>
+        <button data-game="snakes">Saap Ludo</button>
+      </div>
+      <p id="guestGameNote" class="muted hidden"></p>
+
+      <div id="inviteBox" class="invite">
+        <div class="invite-label">Send this link to your friends</div>
+        <div class="invite-row">
+          <input id="inviteLink" readonly />
+          <button id="btnCopy" class="btn btn-small">Copy</button>
+        </div>
+        <div class="invite-row">
+          <a id="btnWhatsApp" class="btn btn-small btn-wa" target="_blank" rel="noopener">WhatsApp</a>
+          <button id="btnShare" class="btn btn-small btn-ghost hidden">Share…</button>
+        </div>
+      </div>
+      <p id="netStatus" class="muted center"></p>
+
+      <ul id="seatList" class="seats"></ul>
+
+      <div class="lobby-actions">
+        <button id="btnAddBot" class="btn btn-ghost">+ Add computer</button>
+        <button id="btnStart" class="btn btn-primary">Start game</button>
+      </div>
+      <p id="lobbyWait" class="muted center hidden">Waiting for the host to start… <span class="dots"><i></i><i></i><i></i></span></p>
+    </div>
+  </section>
+
+  <!-- GAME HUD -->
+  <section id="hud" class="hidden">
+    <div class="topbar">
+      <div class="tb-left">
+        <span class="pill brand-pill">Ludo Adda</span>
+        <span id="hudCode" class="pill code-pill hidden"></span>
+      </div>
+      <div class="tb-right">
+        <button id="btnView" class="icon-btn" title="Reset view">&#x27F2;</button>
+        <button id="btnMute" class="icon-btn" title="Sound">&#x1F50A;</button>
+        <button id="btnLeave" class="icon-btn" title="Leave">&#x2715;</button>
+      </div>
+    </div>
+    <div id="players" class="players"></div>
+    <div id="toasts" class="toasts"></div>
+    <div id="bigCall" class="big-call"></div>
+    <div class="bottom">
+      <div id="status" class="status">Loading…</div>
+      <button id="btnRoll" class="btn roll-btn" disabled>Roll</button>
+      <div class="reacts" id="reacts">
+        <button data-e="😂">😂</button><button data-e="🔥">🔥</button><button data-e="😡">😡</button><button data-e="😭">😭</button><button data-e="👏">👏</button><button data-e="🙏">🙏</button>
+      </div>
+    </div>
+    <div id="floaters" class="floaters"></div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="result" class="screen hidden">
+    <canvas id="confetti"></canvas>
+    <div class="panel result-panel">
+      <h2 id="resultTitle">Game over</h2>
+      <ol id="resultList" class="result-list"></ol>
+      <div class="actions">
+        <button id="btnAgain" class="btn btn-primary">Play again</button>
+        <button id="btnToLobby" class="btn btn-ghost">Change game</button>
+      </div>
+      <p id="resultWait" class="muted center hidden">Waiting for the host to start the next round…</p>
+      <button id="btnResultLeave" class="link">Leave table</button>
+    </div>
+  </section>
+
+  <!-- small modal -->
+  <div id="modal" class="modal hidden">
+    <div class="panel modal-panel">
+      <p id="modalText"></p>
+      <div class="actions">
+        <button id="modalNo" class="btn btn-ghost">Stay</button>
+        <button id="modalYes" class="btn btn-primary">Leave</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
